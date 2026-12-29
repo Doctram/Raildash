@@ -1,0 +1,14 @@
+; Rail Dash boss workshop. Open this folder in Godot 4.8 to look at the boss models.
+; This is NOT the game. The game is index.html, one folder up.
+config_version=5
+
+[application]
+
+config/name="Rail Dash boss workshop"
+run/main_scene="res://gallery.tscn"
+config/features=PackedStringArray("4.8", "Forward Plus")
+
+[display]
+
+window/size/viewport_width=1280
+window/size/viewport_height=720
