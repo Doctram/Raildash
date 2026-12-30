@@ -2371,9 +2371,9 @@ function hideSwFx() {
 }
 // ---------- the sculpted boss models (made in Godot, see the models folder) ----------
 // The new models hang on the same joints as the old ones, so every animation, attack and weak point works the same.
-// EXPERIMENT: they only show in debug mode. Key B there swaps between the old and the new look.
+// A normal run always shows the new models. In debug mode, key B swaps back to the old look to compare.
 const BOSS_LOOK = { fresh: true };          // which look debug mode shows: true = the new models
-const EXP = { get bossModels() { return DEBUG.on && BOSS_LOOK.fresh; } };
+const newLook = () => !DEBUG.on || BOSS_LOOK.fresh;
 const looks = {};                           // per boss: what to hide and what to show when the look changes
 const JAW = { shut: 0.08, open: 0.55, speed: 10 };   // how far a sculpted jaw hangs open (radians), and how fast it moves
 // the colour of every point is painted in the model. The 4th colour number says how much that point glows
@@ -2496,7 +2496,7 @@ const DRESS = {
 // show the look that is switched on. Safe to call at any time
 function applyLooks() {
   for (const k in looks) {
-    const L = looks[k], on = EXP.bossModels;
+    const L = looks[k], on = newLook();
     L.old.forEach(o => { o.visible = !on; }); L.fresh.forEach(o => { o.visible = on; });
     (L.swaps || []).forEach(s => { s.o.geometry = on ? s.geo : s.geo0; s.o.material = on ? s.mat : s.mat0; if (s.turn) s.o.quaternion.copy(on ? s.turn : s.turn0); });
   }
