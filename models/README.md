@@ -16,3 +16,8 @@ That saves new `.glb` files in `glb/` and also puts the new models into `index.h
 | `scripts/molgrath.gd`, `scyrus.gd`, `conductor.gd` | the shapes that make up each boss |
 | `scripts/make_bosses.gd` | builds everything and packs it into the game |
 | `gallery.tscn` | the showroom you see when you press F5 |
+| `scripts/pack_gashadokuro.py` | puts Gashadokuro's bones into the game |
+
+**Gashadokuro is different:** his bones were sculpted for his own preview page, so `make_bosses.gd` does not build him and he is not in the showroom. His bones come from `gasha-bones.json` in the Gashadokuro project files. To pack them again, run this from the main folder:
+
+    python3 models/scripts/pack_gashadokuro.py path/to/gasha-bones.json
