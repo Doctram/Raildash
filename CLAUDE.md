@@ -24,7 +24,7 @@ Read this at the start of every session. These are the owner's standing rules fo
 
 ## Project facts
 - There are no powers and no coins. The track power-ups, the shop powers and coins were all removed on 2026-11-23. Every outfit is free. Don't add any of these back unless the owner asks.
-- Bosses: Molgrath, Scyrus, The Conductor and Gashadokuro. They take turns through `BOSS_ORDER`.
+- Bosses: Molgrath, Scyrus and The Conductor. They take turns through `BOSS_ORDER`. Gashadokuro is fourth in that list but is still debug-only (`EXP.gasha`) while the owner troubleshoots him, so normal runs skip him until the owner says to put him in the game.
 - Debug mode: `?debug`, Ctrl+Shift+D, or the debug desktop shortcut. Debug keys open a practice stage where nothing can hurt you.
 - Testing in Chrome: the extension can't open file:// pages, so serve the folder with a small local node server. The game clamps each frame to 50 ms (`frame()`), and it pauses when the tab loses focus.
 - Boss models: the sculpted bosses are made in Godot 4.8 by the scripts in `models/scripts` (one file per boss, `sculpt.gd` is the shared toolbox). `godot --headless --path models --script scripts/make_bosses.gd` rebuilds them, saves `models/glb/*.glb` and packs them as text into the `<script type="text/plain" id="model-...">` blocks at the end of `index.html`. Those lines are huge: never edit them by hand or print them. The game itself does not use Godot.

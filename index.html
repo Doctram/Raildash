@@ -3644,8 +3644,16 @@ const BOSS_INFO = {
 };
 const BOSS_ORDER = ['molgrath', 'scyrus', 'switchman', 'gashadokuro'];
 const PROG_KEYS = { scyrus: ['scyF', 'scyB'], molgrath: ['molF', 'molB'], switchman: ['swF', 'swB'], gashadokuro: ['gasF', 'gasB'] };
-const bossAfter = k => BOSS_ORDER[(BOSS_ORDER.indexOf(k) + 1) % BOSS_ORDER.length];
-function savedNextBoss() { return BOSS_INFO[PROG.next] ? PROG.next : 'molgrath'; }
+// Experiments: bosses and moves that are only switched on in debug mode, until the owner says "put it in the game".
+// To put Gashadokuro in the real game, remove EXP.gasha everywhere it is used.
+const EXP = { gasha: false };
+function setExperiments(debugOn) { EXP.gasha = debugOn; }
+const bossAllowed = k => !!BOSS_INFO[k] && (k !== 'gashadokuro' || EXP.gasha);   // can this boss take a turn right now?
+function bossAfter(k) {   // the boss whose turn comes after k, skipping any that are still experiments
+  const order = BOSS_ORDER.filter(b => b === k || bossAllowed(b));
+  return order[(order.indexOf(k) + 1) % order.length];
+}
+function savedNextBoss() { return bossAllowed(PROG.next) ? PROG.next : 'molgrath'; }
 
 const BOSS = { active: false, kind: 'scyrus', phase: '', t: 0, rel: 220, y: 25, x: 0, heads: 5, queue: [], first: true,
   shots: [], lane: 1, locked: false, hit: false, cued: false, side: 1, th0: 0, th1: 0, target: null, sx: 0, sy: 0, srel: 0, rot: 0,
@@ -3681,7 +3689,7 @@ function updateBossBar() {
 }
 function startBoss() {
   // Molgrath, Scyrus, The Conductor and Gashadokuro take turns; the next run opens with the boss after the one you met first this run
-  let kind = BOSS_INFO[st.bossNext] ? st.bossNext : 'molgrath';
+  let kind = bossAllowed(st.bossNext) ? st.bossNext : 'molgrath';
   if (kind === 'gashadokuro' && !gasha) { console.error('Gashadokuro’s bones are not loaded'); kind = bossAfter(kind); }   // the next boss takes his turn
   if (!st.bossCount) { PROG.next = bossAfter(kind); }
   PROG.fought++; PROG[PROG_KEYS[kind][0]]++; saveProg();
@@ -5513,7 +5521,7 @@ function refreshMenu() {
   const nb = BOSS_INFO[savedNextBoss()], bi = $('bossInfo');
   bi.textContent = '';
   const bn = document.createElement('b'); bn.textContent = 'Next boss: ' + nb.menu + '.';
-  bi.append(bn, ' ' + (nb.he || 'He') + ' attacks at 1,200 m. ' + nb.how + ' Molgrath, Scyrus, The Conductor and Gashadokuro take turns.');
+  bi.append(bn, ' ' + (nb.he || 'He') + ' attacks at 1,200 m. ' + nb.how + (EXP.gasha ? ' Molgrath, Scyrus, The Conductor and Gashadokuro take turns.' : ' Molgrath, Scyrus and The Conductor take turns.'));
 }
 refreshMenu();
 function show(id, on) { $(id).hidden = !on; }
@@ -5910,7 +5918,7 @@ const DEBUG_KEY_NAMES = { Minus: '-', Equal: '+', BracketLeft: '[', BracketRight
 // fold the command list away, or bring it back. Never leaves the sandbox
 function debugFold() { DEBUG.collapsed = !DEBUG.collapsed; debugPanel(); }
 function debugSet(on) {
-  DEBUG.on = on; applyLooks();
+  DEBUG.on = on; setExperiments(on); applyLooks();
   try { if (on) localStorage.setItem('raildash.debug', '1'); else localStorage.removeItem('raildash.debug'); } catch (e) { /* storage blocked: still works for this session */ }
   DEBUG.collapsed = false;
   if (on) debugSandbox();   // straight onto the empty test track: no normal run in debug mode
@@ -5941,7 +5949,7 @@ function debugKey(e) {
 {
   let on = false;
   try { on = new URLSearchParams(location.search).has('debug') || localStorage.getItem('raildash.debug') === '1'; } catch (e) { /* no storage: off */ }
-  if (on) { DEBUG.on = true; debugPanel(); setTimeout(debugSandbox, 0); }   // after the whole game has loaded, open the sandbox
+  if (on) { DEBUG.on = true; setExperiments(true); debugPanel(); setTimeout(debugSandbox, 0); }   // after the whole game has loaded, open the sandbox
 }
 const keyMap = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowUp: 'jump', KeyW: 'jump', Space: 'jump', ArrowDown: 'roll', KeyS: 'roll' };
 window.addEventListener('keydown', e => {
@@ -6082,9 +6090,9 @@ function renderProg() {
     ['Distance run', fmtKm(PROG.km)], ['Longest run', fmtKm(PROG.bestKm)], ['Best score', PROG.best.toLocaleString()],
     ['Runs', PROG.runs.toLocaleString()],
     ['Bosses fought', PROG.fought.toLocaleString()], ['Bosses beaten', PROG.beaten.toLocaleString()],
-    ['Scyrus', PROG.scyB + ' / ' + PROG.scyF], ['Molgrath', PROG.molB + ' / ' + PROG.molF], ['The Conductor', PROG.swB + ' / ' + PROG.swF],
-    ['Gashadokuro', PROG.gasB + ' / ' + PROG.gasF]
+    ['Scyrus', PROG.scyB + ' / ' + PROG.scyF], ['Molgrath', PROG.molB + ' / ' + PROG.molF], ['The Conductor', PROG.swB + ' / ' + PROG.swF]
   ];
+  if (EXP.gasha) rows.push(['Gashadokuro', PROG.gasB + ' / ' + PROG.gasF]);
   const g = $('progStats'); g.textContent = '';
   for (const [k, v] of rows) {
     const d = document.createElement('div'); d.className = 'stat sm';
